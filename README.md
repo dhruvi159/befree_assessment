@@ -8,8 +8,6 @@
 
 > 🚀 **Live Production Deployment:**  
 > **Application:** [https://befreeassessment-production.up.railway.app/](https://befreeassessment-production.up.railway.app/)  
-> **Interactive Swagger Docs:** [https://befreeassessment-production.up.railway.app/docs](https://befreeassessment-production.up.railway.app/docs)  
-> **System Health & Telemetry:** [https://befreeassessment-production.up.railway.app/api/health](https://befreeassessment-production.up.railway.app/api/health)
 
 StatementIQ is an enterprise-grade, privacy-first bank statement processing platform designed for real-world automated financial auditing and categorization. It ingests digital text and scanned/image-based bank statement PDFs, extracts account metadata and line-item transactions, reconciles financial running balances, and categorizes expenses using deterministic keyword/regex heuristics alongside a local Scikit-Learn Machine Learning pipeline (TF-IDF + Logistic Regression).
 
