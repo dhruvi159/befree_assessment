@@ -7,6 +7,13 @@ import config from '../vite.config'
 const { categories } = parse(readFileSync('../backend/config/categories.yaml', 'utf8'))
 export default mergeConfig(config, {
   base: '/befree_assessment/',
+  plugins: [{
+    name: 'pages-system-fonts',
+    enforce: 'pre',
+    transform(code, id) {
+      if (id.endsWith('/src/index.css')) return code.replace(/^.*fonts\.googleapis\.com.*$/m, '')
+    },
+  }],
   build: { target: 'es2022' },
   define: { __CATEGORIES__: JSON.stringify(categories) },
   resolve: {
