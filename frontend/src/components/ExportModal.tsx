@@ -103,7 +103,7 @@ export function ExportModal({ statementId, statementFilename = 'Statement', onCl
             <strong>
               {statementFilename.replace(/\.pdf$/i, '')}_StatementIQ.{format === 'excel' ? 'xlsx' : 'csv'}
             </strong>
-            <span>Verified reconciliation & masked account numbers</span>
+            <span>{import.meta.env.MODE === 'pages' ? 'Check amounts and personal details before sharing.' : 'Verified reconciliation & masked account numbers'}</span>
           </div>
         </div>
 

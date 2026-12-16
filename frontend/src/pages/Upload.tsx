@@ -20,9 +20,10 @@ interface UploadPageProps {
   setPage: (p: Page) => void
 }
 
+const browserMode = import.meta.env.MODE === 'pages'
 const PIPELINE_STAGES = [
   { id: 'detecting', label: 'PDF Detection' },
-  { id: 'extracting', label: 'Text Extraction / OCR' },
+  { id: 'extracting', label: browserMode ? 'Text Extraction' : 'Text Extraction / OCR' },
   { id: 'standardizing', label: 'Standardization' },
   { id: 'classifying', label: 'Classification' },
   { id: 'validating', label: 'Financial Validation' },
@@ -54,6 +55,7 @@ export function Upload({ setPage }: UploadPageProps) {
   }
 
   const validateAndSetFile = (f: File) => {
+    if (!f) return
     if (!f.name.toLowerCase().endsWith('.pdf')) {
       setError('Only PDF documents are supported. Please select a valid bank statement PDF.')
       return
@@ -72,6 +74,14 @@ export function Upload({ setPage }: UploadPageProps) {
 
     try {
       const stmt = await uploadStatement(file, password || undefined)
+
+      if (browserMode) {
+        setProcessingStatus(stmt)
+        setPassword('')
+        setFile(null)
+        setIsUploading(false)
+        return
+      }
 
       // Start polling status
       const pollInterval = setInterval(async () => {
@@ -119,7 +129,9 @@ export function Upload({ setPage }: UploadPageProps) {
           </Badge>
           <h2>Process Real Bank Statements</h2>
           <p>
-            Upload your PDF bank statements. Our deterministic rules and local TF-IDF machine learning pipeline will automatically parse, classify, and reconcile every transaction.
+            {browserMode
+              ? 'Choose a PDF with selectable text, dates, amounts and running balances on the same line. Check the extracted rows against the original. Scans require the Python app.'
+              : 'Upload your PDF bank statements. Our deterministic rules and local TF-IDF machine learning pipeline will automatically parse, classify, and reconcile every transaction.'}
           </p>
         </div>
       </div>
@@ -172,7 +184,7 @@ export function Upload({ setPage }: UploadPageProps) {
             <p>
               or <button type="button" onClick={(e) => { e.stopPropagation(); fileInputRef.current?.click() }}>browse files</button> from your device
             </p>
-            <small>Supports all Indian & International bank statement formats (Max 25 MB)</small>
+            <small>{browserMode ? 'Text-based bank statements up to 25 MB' : 'Supports all Indian & International bank statement formats (Max 25 MB)'}</small>
           </section>
 
           {/* Password Protection Field */}
@@ -202,7 +214,7 @@ export function Upload({ setPage }: UploadPageProps) {
                 <strong>{file.name}</strong>
                 <span>{formatFileSize(file.size)} · Ready for extraction</span>
                 <div className="file-ready">
-                  <CheckCircle2 size={13} /> Validated PDF document
+                  <CheckCircle2 size={13} /> PDF selected
                 </div>
               </div>
               <Button
@@ -225,9 +237,9 @@ export function Upload({ setPage }: UploadPageProps) {
             <div>
               <ShieldCheck size={20} color="#07825f" />
               <span>
-                100% On-Premise Privacy
+                {browserMode ? 'Processed in your browser' : '100% On-Premise Privacy'}
                 <br />
-                <small>Account numbers are automatically masked (last 4 digits only)</small>
+                <small>{browserMode ? 'Review personal details before sharing exports.' : 'Account numbers are automatically masked (last 4 digits only)'}</small>
               </span>
             </div>
             <Button
@@ -294,8 +306,8 @@ export function Upload({ setPage }: UploadPageProps) {
               <strong>{Math.round(processingStatus?.processing_progress || 0)}%</strong>
             </div>
             <div>
-              <span>ML Engine</span>
-              <strong>TF-IDF + Rules</strong>
+              <span>{browserMode ? 'Classification' : 'ML Engine'}</span>
+              <strong>{browserMode ? 'Category rules' : 'TF-IDF + Rules'}</strong>
             </div>
           </div>
 

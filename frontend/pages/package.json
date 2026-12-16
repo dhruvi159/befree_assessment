@@ -1,0 +1,14 @@
+{
+  "name": "statementiq-pages",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "pdfjs-dist": "5.4.296",
+    "exceljs": "4.4.0",
+    "yaml": "2.8.3"
+  },
+  "devDependencies": {
+    "playwright-core": "1.56.1",
+    "pdf-lib": "1.17.1"
+  }
+}

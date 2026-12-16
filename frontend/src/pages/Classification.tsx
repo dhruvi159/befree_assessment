@@ -18,6 +18,7 @@ import { TransactionTable } from '../components/TransactionTable'
 import { ReviewDrawer } from '../components/ReviewDrawer'
 import { EmptyState } from '../components/ui/EmptyState'
 
+const browserMode = import.meta.env.MODE === 'pages'
 interface ClassificationPageProps {
   setPage: (p: Page) => void
 }
@@ -67,15 +68,15 @@ export function Classification({ setPage }: ClassificationPageProps) {
         )
         setReviewQueue(needingReview)
 
-        const total = dash.kpis.total_transactions || 1
+        const total = dash.kpis.total_transactions
         const unclassified = dash.kpis.uncategorized || 0
         const categorized = total - unclassified
         setCoverageData({
           total,
-          rule_based: Math.round(categorized * 0.65), // approximate if across all statements
-          ml_based: Math.round(categorized * 0.35),
+          rule_based: browserMode ? dash.recent_transactions.filter(t => t.classification_method === 'rule_based').length : Math.round(categorized * 0.65),
+          ml_based: browserMode ? dash.recent_transactions.filter(t => t.classification_method === 'manual').length : Math.round(categorized * 0.35),
           unclassified,
-          coveragePct: Math.round((categorized / total) * 100),
+          coveragePct: total ? Math.round((categorized / total) * 100) : 0,
         })
       }
     } catch (err) {
@@ -110,11 +111,11 @@ export function Classification({ setPage }: ClassificationPageProps) {
             Classification & Intelligence Engine
           </h2>
           <p style={{ color: 'var(--muted)', fontSize: 12, margin: 0 }}>
-            Strictly non-generative financial classification using priority heuristic rules + TF-IDF Logistic Regression.
+            {browserMode ? 'Review unmatched transactions and check rows with balance or direction warnings.' : 'Strictly non-generative financial classification using priority heuristic rules + TF-IDF Logistic Regression.'}
           </p>
         </div>
         <Button variant="secondary" onClick={() => setPage('settings')} icon={<Sliders size={14} />}>
-          Manage Rules & Thresholds
+          {browserMode ? 'Manage rules' : 'Manage Rules & Thresholds'}
         </Button>
       </div>
 
@@ -133,7 +134,7 @@ export function Classification({ setPage }: ClassificationPageProps) {
           tone="indigo"
         />
         <StatCard
-          label="ML Model Classified"
+          label={browserMode ? 'Manually reviewed' : 'ML Model Classified'}
           value={coverageData.ml_based.toLocaleString()}
           icon={<Bot size={18} />}
           tone="purple"
@@ -146,7 +147,7 @@ export function Classification({ setPage }: ClassificationPageProps) {
         />
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr', gap: 20, marginBottom: 24 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: browserMode ? 'minmax(0, 1fr)' : '1.4fr 1fr', gap: 20, marginBottom: 24 }}>
         {/* Review Queue */}
         <section className="card" style={{ padding: '20px 22px' }}>
           <div className="card-head" style={{ marginBottom: 14 }}>
@@ -161,7 +162,7 @@ export function Classification({ setPage }: ClassificationPageProps) {
             <div style={{ padding: '36px 0', textAlign: 'center', color: 'var(--muted)', fontSize: 12 }}>
               <CheckCircle size={28} color="#07825f" style={{ margin: '0 auto 8px' }} />
               <p style={{ margin: 0, fontWeight: 600 }}>Zero Exceptions Pending Review</p>
-              <small>All extracted transactions met your confidence threshold.</small>
+              <small>{browserMode ? 'No entries are waiting for review.' : 'All extracted transactions met your confidence threshold.'}</small>
             </div>
           ) : (
             <TransactionTable
@@ -172,7 +173,7 @@ export function Classification({ setPage }: ClassificationPageProps) {
           )}
         </section>
 
-        {/* Model Metrics Card */}
+        {!browserMode &&
         <section className="card" style={{ padding: '20px 22px' }}>
           <div className="card-head" style={{ marginBottom: 16 }}>
             <div>
@@ -291,7 +292,7 @@ export function Classification({ setPage }: ClassificationPageProps) {
             <strong style={{ display: 'block', color: 'var(--ink)', marginBottom: 4 }}>Zero Synthetic Data Policy:</strong>
             The Scikit-Learn Logistic Regression model is evaluated and tested strictly on real statement transactions uploaded to StatementIQ. No mock or synthetic data is utilized.
           </div>
-        </section>
+        </section>}
       </div>
 
       {selectedTxn && (

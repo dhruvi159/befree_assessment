@@ -14,6 +14,7 @@ import {
   getStatements,
   getTransactions,
   updateTransaction,
+  deleteTransaction,
   classifyStatement,
 } from '../api/client'
 import { Button } from '../components/ui/Button'
@@ -201,7 +202,7 @@ export function Transactions({ setPage }: TransactionsPageProps) {
             onClick={handleReclassify}
             disabled={reclassifying}
           >
-            {reclassifying ? 'Reclassifying...' : 'Re-run Rules & ML'}
+            {reclassifying ? 'Reclassifying...' : import.meta.env.MODE === 'pages' ? 'Re-run rules' : 'Re-run Rules & ML'}
           </Button>
           <Button
             variant="secondary"

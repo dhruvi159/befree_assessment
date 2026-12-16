@@ -16,6 +16,7 @@ export default function App() {
 
   // Auto-purge on browser session termination if retention is enabled
   useEffect(() => {
+    if (import.meta.env.MODE === 'pages') return
     const handleSessionEnd = () => {
       const isRetentionActive = localStorage.getItem('statementiq_retention') === 'true'
       if (isRetentionActive && navigator.sendBeacon) {
@@ -57,6 +58,11 @@ export default function App() {
       flaggedCount={flaggedCount}
       isProcessing={isProcessing}
     >
+      {import.meta.env.MODE === 'pages' && (
+        <div style={{padding:'9px 5%',fontSize:13,background:'var(--soft)',color:'var(--ink)',borderBottom:'1px solid var(--line)'}}>
+          <strong>Browser mode</strong> · Digital PDFs only. Files stay in this tab. Export before refreshing or closing.
+        </div>
+      )}
       {page === 'dashboard' && <Dashboard setPage={setPage} />}
       {page === 'upload' && <Upload setPage={setPage} />}
       {page === 'transactions' && <Transactions setPage={setPage} />}

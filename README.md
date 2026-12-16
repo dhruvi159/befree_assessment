@@ -1,13 +1,18 @@
 # StatementIQ – Intelligent Bank Statement Processing
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-Railway%20Production-0B0D17?style=for-the-badge&logo=railway)](https://befreeassessment-production.up.railway.app/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://befreeassessment-production.up.railway.app/docs)
-[![React](https://img.shields.io/badge/React%2018-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://befreeassessment-production.up.railway.app/)
+[![Open StatementIQ](https://img.shields.io/badge/Live%20App-GitHub%20Pages-4444db?style=for-the-badge&logo=github)](https://dhruvi159.github.io/befree_assessment/)
 [![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-F7931E?style=for-the-badge&logo=scikit-learn&logoColor=white)](https://scikit-learn.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](LICENSE)
 
-> 🚀 **Live Production Deployment:**  
-> **Application:** [https://befreeassessment-production.up.railway.app/](https://befreeassessment-production.up.railway.app/)  
+## [Open StatementIQ on GitHub Pages](https://dhruvi159.github.io/befree_assessment/)
+
+The browser edition processes digital PDFs in the current tab. Use a statement with selectable text, day-first dates, transaction amounts and running balances on the same line. Review each entry against the original, especially flagged debit and credit amounts. Export CSV or Excel before refreshing or closing the tab. Files, transactions and custom keyword rules stay in memory.
+
+GitHub Actions builds the frontend with the Pages configuration in `frontend/pages`. It runs a browser test with a fictional PDF before deploying. The Pages build uses the category rules in `backend/config/categories.yaml` and runs independently of Railway.
+
+## Full Python edition
+
+Run the local or Docker setup below for scanned PDFs, OCR, the machine learning model and database persistence.
 
 StatementIQ is an enterprise-grade, privacy-first bank statement processing platform designed for real-world automated financial auditing and categorization. It ingests digital text and scanned/image-based bank statement PDFs, extracts account metadata and line-item transactions, reconciles financial running balances, and categorizes expenses using deterministic keyword/regex heuristics alongside a local Scikit-Learn Machine Learning pipeline (TF-IDF + Logistic Regression).
 

@@ -39,6 +39,10 @@ const titles: Record<Page, { title: string; subtitle: string }> = {
 
 export function Header({ page, dark, setDark, setMobileOpen, isProcessing }: HeaderProps) {
   const current = titles[page]
+  const browserSubtitles: Partial<Record<Page, string>> = {
+    settings: 'Manage category rules and clear this session',
+    classification: 'Rule coverage and transaction review',
+  }
 
   return (
     <header className="topbar">
@@ -48,7 +52,7 @@ export function Header({ page, dark, setDark, setMobileOpen, isProcessing }: Hea
         </button>
         <div>
           <h1>{current.title}</h1>
-          <p>{current.subtitle}</p>
+          <p>{import.meta.env.MODE === 'pages' ? browserSubtitles[page] ?? current.subtitle : current.subtitle}</p>
         </div>
       </div>
 
@@ -80,7 +84,7 @@ export function Header({ page, dark, setDark, setMobileOpen, isProcessing }: Hea
           {dark ? <Sun size={17} /> : <Moon size={17} />}
         </button>
 
-        <button className="icon-button notification" aria-label="Privacy notice" title="Zero External AI - Local ML Only">
+        <button className="icon-button notification" aria-label="Privacy notice" title={import.meta.env.MODE === 'pages' ? 'Files stay in your browser' : 'Zero External AI - Local ML Only'}>
           <Shield size={17} />
         </button>
 

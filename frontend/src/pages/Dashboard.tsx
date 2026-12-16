@@ -16,6 +16,7 @@ import { ExportModal } from '../components/ExportModal'
 import { ReviewDrawer } from '../components/ReviewDrawer'
 import { formatINR } from '../utils/format'
 
+const browserMode = import.meta.env.MODE === 'pages'
 interface DashboardPageProps { setPage: (p: Page) => void }
 
 export function Dashboard({ setPage }: DashboardPageProps) {
@@ -60,6 +61,7 @@ export function Dashboard({ setPage }: DashboardPageProps) {
     await updateTransaction(selectedTxn.statement_id, txnId, update)
     const res = await getAnalytics(selectedId)
     setAnalytics(res)
+    setData(await getDashboard())
   }
 
   const handleDelete = async (txnId: string) => {
@@ -68,6 +70,7 @@ export function Dashboard({ setPage }: DashboardPageProps) {
     setSelectedTxn(null)
     const res = await getAnalytics(selectedId)
     setAnalytics(res)
+    setData(await getDashboard())
   }
 
   if (loading && !data) return (
@@ -80,7 +83,7 @@ export function Dashboard({ setPage }: DashboardPageProps) {
   if (!data || !data.has_data) return (
     <div className='page dashboard-page'>
       <EmptyState title='No Statements Processed'
-        description='Upload your real bank statement PDF to automatically detect page types, extract account details, parse transactions, and classify spending.'
+        description={browserMode ? 'Open a digital bank statement to explore spending, review categories and export transactions. Your PDF stays in this tab.' : 'Upload your real bank statement PDF to automatically detect page types, extract account details, parse transactions, and classify spending.'}
         onAction={() => setPage('upload')} actionLabel='Upload Bank Statement' />
     </div>
   )
@@ -115,7 +118,13 @@ export function Dashboard({ setPage }: DashboardPageProps) {
         </div>
       </div>
 
-      <div className={`validation-banner ${isReconciled ? '' : 'error'}`}>
+      {browserMode ? (
+        <div className="validation-banner">
+          <AlertCircle size={18} />
+          <div><strong>Check extracted entries</strong>
+          <span>Compare totals and debit or credit amounts with your PDF before using an export.</span></div>
+        </div>
+      ) : <div className={`validation-banner ${isReconciled ? '' : 'error'}`}>
         <div className='validation-icon'>
           {isReconciled ? <CheckCircle2 size={18} /> : <XCircle size={18} />}
         </div>
@@ -124,16 +133,16 @@ export function Dashboard({ setPage }: DashboardPageProps) {
           <span>{isReconciled ? 'Opening balance + deposits \u2212 withdrawals matches closing balance.' : 'Extraction flags suggest reviewing specific transaction values or OCR confidence.'}</span>
         </div>
         <Badge tone={isReconciled ? 'green' : 'red'}>{isReconciled ? 'Reconciled 100%' : 'Needs Review'}</Badge>
-      </div>
+      </div>}
 
       {selectedStmt && (
         <section className='account-card'>
           <div className='account-bank'>
             <div className='bank-logo'><Building size={22} color='#4444db' /></div>
             <div>
-              <span>VERIFIED ACCOUNT</span>
+              <span>{browserMode ? 'STATEMENT' : 'VERIFIED ACCOUNT'}</span>
               <h3>{selectedStmt.bank_name || 'Bank Statement'}</h3>
-              <p>{selectedStmt.account_holder || 'Authorized Account Holder'}</p>
+              <p>{selectedStmt.account_holder || (browserMode ? selectedStmt.original_filename : 'Authorized Account Holder')}</p>
             </div>
           </div>
           <div className='account-details'>
