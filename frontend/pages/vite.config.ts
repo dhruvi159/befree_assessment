@@ -10,8 +10,10 @@ export default mergeConfig(config, {
   plugins: [{
     name: 'pages-system-fonts',
     enforce: 'pre',
-    transform(code, id) {
-      if (id.endsWith('/src/index.css')) return code.replace(/^.*fonts\.googleapis\.com.*$/m, '')
+    load(id) {
+      if (id.endsWith('/src/index.css')) {
+        return readFileSync(id, 'utf8').split('\n').filter(line => !line.includes('fonts.googleapis.com')).join('\n')
+      }
     },
   }],
   build: { target: 'es2022' },

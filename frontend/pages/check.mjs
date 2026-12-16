@@ -25,6 +25,7 @@ try {
   page.on('response', r => { if (r.status() >= 400) console.error(r.status(), r.url()) })
   await page.goto(url || 'http://127.0.0.1:4173/befree_assessment/', { waitUntil: 'domcontentloaded' })
   await page.getByText('Browser mode',{exact:true}).waitFor()
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('.sidebar')).position === 'fixed')
   const click = name => page.getByRole('button',{name,exact:true}).first().click()
   await click('Upload Statement')
   await page.locator('input[type=file]').setInputFiles({name:'fictional.pdf',mimeType:'application/pdf',buffer})
